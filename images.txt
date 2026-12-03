@@ -639,6 +639,8 @@ https://github.com/oneclickvirt/lxc_arm_images/releases/download/alpine/alpine_3
 https://github.com/oneclickvirt/lxc_arm_images/releases/download/alpine/alpine_3.23_3.23_arm64_default.tar.xz
 https://github.com/oneclickvirt/lxc_arm_images/releases/download/alpine/alpine_3.24_3.24_arm64_cloud.tar.xz
 https://github.com/oneclickvirt/lxc_arm_images/releases/download/alpine/alpine_3.24_3.24_arm64_default.tar.xz
+https://github.com/oneclickvirt/lxc_arm_images/releases/download/alpine/alpine_3.25_3.25_arm64_cloud.tar.xz
+https://github.com/oneclickvirt/lxc_arm_images/releases/download/alpine/alpine_3.25_3.25_arm64_default.tar.xz
 https://github.com/oneclickvirt/lxc_arm_images/releases/download/alpine/alpine_edge_edge_arm64_cloud.tar.xz
 https://github.com/oneclickvirt/lxc_arm_images/releases/download/archlinux/archlinux_current_current_arm64_cloud.tar.xz
 https://github.com/oneclickvirt/lxc_arm_images/releases/download/archlinux/archlinux_current_current_arm64_default.tar.xz
