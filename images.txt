@@ -783,6 +783,10 @@ https://github.com/oneclickvirt/lxd_images/releases/download/alpine/alpine_3.24_
 https://github.com/oneclickvirt/lxd_images/releases/download/alpine/alpine_3.24_3.24_amd64_default.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/alpine/alpine_3.24_3.24_arm64_cloud.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/alpine/alpine_3.24_3.24_arm64_default.zip
+https://github.com/oneclickvirt/lxd_images/releases/download/alpine/alpine_3.25_3.25_amd64_cloud.zip
+https://github.com/oneclickvirt/lxd_images/releases/download/alpine/alpine_3.25_3.25_amd64_default.zip
+https://github.com/oneclickvirt/lxd_images/releases/download/alpine/alpine_3.25_3.25_arm64_cloud.zip
+https://github.com/oneclickvirt/lxd_images/releases/download/alpine/alpine_3.25_3.25_arm64_default.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/alpine/alpine_edge_edge_amd64_cloud.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/alpine/alpine_edge_edge_arm64_cloud.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/archlinux/archlinux_current_current_amd64_cloud.zip
@@ -879,6 +883,10 @@ https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/alpine_3
 https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/alpine_3.24_3.24_amd64_default_kvm.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/alpine_3.24_3.24_arm64_cloud_kvm.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/alpine_3.24_3.24_arm64_default_kvm.zip
+https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/alpine_3.25_3.25_amd64_cloud_kvm.zip
+https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/alpine_3.25_3.25_amd64_default_kvm.zip
+https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/alpine_3.25_3.25_arm64_cloud_kvm.zip
+https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/alpine_3.25_3.25_arm64_default_kvm.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/alpine_edge_edge_amd64_cloud_kvm.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/alpine_edge_edge_amd64_default_kvm.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/alpine_edge_edge_arm64_cloud_kvm.zip
