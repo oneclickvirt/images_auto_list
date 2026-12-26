@@ -36,6 +36,11 @@ MACOS_INSTALLER_REFS=(
 # The former OSDN mirror directory returns 404. Read the official SourceForge
 # release feed above instead of repeatedly querying the retired mirror.
 ANDROID_X86_DIRS=()
+# Keep both amd64 installers even if the SourceForge RSS feed is unavailable.
+ANDROID_X86_INSTALLER_REFS=(
+    "https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download"
+    "https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2-k49.iso/download"
+)
 
 BLISSOS_INSTALLER_REFS=(
     "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/Gapps/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-gapps-20241012.iso/download"
@@ -63,6 +68,8 @@ EXTRA_IMAGE_REFS=(
     "docker://redroid/redroid:10.0.0-latest"
     "docker://redroid/redroid:11.0.0-latest"
     "docker://redroid/redroid:12.0.0-latest"
+    "docker://budtmo/docker-android:emulator_14.0"
+    "docker://ghcr.io/tiann/idroid:latest"
     "docker://dockurr/macos:11"
     "docker://dockurr/macos:12"
     "docker://dockurr/macos:13"
@@ -234,6 +241,7 @@ main() {
 
     log "Adding installer and special runtime image references"
     printf '%s\n' "${MACOS_INSTALLER_REFS[@]}" >>"${tmp_file}"
+    printf '%s\n' "${ANDROID_X86_INSTALLER_REFS[@]}" >>"${tmp_file}"
     printf '%s\n' "${BLISSOS_INSTALLER_REFS[@]}" >>"${tmp_file}"
     printf '%s\n' "${EXTRA_IMAGE_REFS[@]}" >>"${tmp_file}"
 
@@ -242,7 +250,10 @@ main() {
         exit 1
     fi
 
-    sort -u "$tmp_file" >"$OUTPUT_FILE"
+    # OpenCore is a boot accessory, not an operating system. Only the
+    # x86_64 builds of Android-x86 can be offered as amd64 installers.
+    awk '!/\/opencore[.]iso([?#]|$)/ && !/\/android-x86-[0-9]/' "$tmp_file" |
+        LC_ALL=C sort -u >"$OUTPUT_FILE"
 
     local url_count
     url_count=$(wc -l <"$OUTPUT_FILE" | tr -d ' ')

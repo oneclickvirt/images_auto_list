@@ -34,3 +34,31 @@ curl() { printf 'valid source without any installer links\n'; }
 result=$(emit_urls_from_text_source https://feed.test)
 [[ -z "$result" ]]
 echo 'Official Android feed and empty-source fallback tests passed'
+
+# Run the actual generator offline. The feed can include firmware, 32-bit
+# installers and duplicate entries, or be unreachable.
+(
+    fixture_dir=$(mktemp -d)
+    trap 'rm -rf "$fixture_dir"' EXIT
+    OUTPUT_FILE="$fixture_dir/images.txt"
+    REPOS=(oneclickvirt/test)
+    RAW_LIST_SOURCES=(test)
+    get_working_api() { echo https://api.test; }
+    emit_repo_download_urls() { echo 'https://example.org/alpine.tar.gz'; }
+    sleep() { :; }
+    for state in online offline; do
+        emit_urls_from_text_source() {
+            [[ "$state" == online ]] || return 1
+            echo 'https://example.org/EFI/opencore.iso'
+            echo 'https://example.org/android-x86-9.0-r2.iso/download'
+            echo 'https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download'
+        }
+        (main)
+        for url in docker://ghcr.io/tiann/idroid:latest docker://budtmo/docker-android:emulator_14.0 \
+            docker://redroid/redroid:12.0.0-latest "${ANDROID_X86_INSTALLER_REFS[@]}" "${BLISSOS_INSTALLER_REFS[@]}"; do
+            [[ $(grep -Fxc "$url" "$OUTPUT_FILE") == 1 ]]
+        done
+        if grep -Eq 'opencore[.]iso|/android-x86-9[.]' "$OUTPUT_FILE"; then exit 1; fi
+    done
+)
+echo 'Mobile runtimes and installer fallback tests passed'
