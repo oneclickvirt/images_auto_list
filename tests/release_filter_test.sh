@@ -57,9 +57,12 @@ echo 'Official Android feed and empty-source fallback tests passed'
             echo 'https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download'
         }
         (main)
-        for url in docker://ghcr.io/tiann/idroid:latest docker://budtmo/docker-android:emulator_14.0 \
-            docker://redroid/redroid:12.0.0-latest "${ANDROID_X86_INSTALLER_REFS[@]}" "${BLISSOS_INSTALLER_REFS[@]}"; do
-            [[ $(grep -Fxc "$url" "$OUTPUT_FILE") == 1 ]]
+        for url in "${EXTRA_IMAGE_REFS[@]}" "${ANDROID_X86_INSTALLER_REFS[@]}" \
+            "${BLISSOS_INSTALLER_REFS[@]}" "${MACOS_INSTALLER_REFS[@]}"; do
+            if [[ $(grep -Fxc "$url" "$OUTPUT_FILE") != 1 ]]; then
+                printf 'mobile/special image reference missing or duplicated in %s: %s\n' "$state" "$url" >&2
+                exit 1
+            fi
         done
         if grep -Eq 'opencore[.]iso|/android-x86-9[.]' "$OUTPUT_FILE"; then exit 1; fi
     done
@@ -77,6 +80,10 @@ got=$(printf '%s\n' "$old" "$new" "$other" "$go" "$old" "${new%/download}.sha256
 [[ "$got" == "$(printf '%s\n' "$new" "$other" "$go" | LC_ALL=C sort)" ]]
 [[ $(printf '%s\n' "${BLISSOS_INSTALLER_REFS[@]}" | filter_catalogue | wc -l) -ge 64 ]]
 [[ $(printf '%s\n' "${ANDROID_X86_INSTALLER_REFS[@]}" | filter_catalogue | wc -l) -ge 6 ]]
+expected_macos_versions=$(printf '%s\n' docker://dockurr/macos:11 docker://dockurr/macos:12 docker://dockurr/macos:13 docker://dockurr/macos:14 docker://dockurr/macos:15 docker://dockurr/macos:26 | LC_ALL=C sort)
+actual_macos_versions=$(printf '%s\n' "${EXTRA_IMAGE_REFS[@]}" | grep '^docker://dockurr/macos:' | LC_ALL=C sort)
+[[ "$actual_macos_versions" == "$expected_macos_versions" ]]
+[[ $(printf '%s\n' "${MACOS_INSTALLER_REFS[@]}" | wc -l | tr -d ' ') == 8 ]]
 curl() {
     case "${!#}" in
         *redroid/redroid*) echo '{"results":[{"name":"18.0.0-latest","images":[{"os":"linux","architecture":"arm64"},{"os":"linux","architecture":"amd64"}]},{"name":"19.0.0-latest","images":[{"os":"linux","architecture":"arm64"}]}]}' ;;

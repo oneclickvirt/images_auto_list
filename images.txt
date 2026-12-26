@@ -32,7 +32,10 @@ docker://dockurr/windows:7u
 docker://dockurr/windows:8e
 docker://dockurr/windows:95
 docker://dockurr/windows:98
+docker://dockurr/windows:core11
 docker://dockurr/windows:me
+docker://dockurr/windows:tiny10
+docker://dockurr/windows:tiny11
 docker://dockurr/windows:vu
 docker://dockurr/windows:xp
 docker://ghcr.io/tiann/idroid:latest
