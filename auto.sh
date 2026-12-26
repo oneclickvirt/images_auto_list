@@ -17,7 +17,18 @@ REPOS=(
 RAW_LIST_SOURCES=(
     "https://raw.githubusercontent.com/ILLKX/Windows/master/README.md"
     "https://raw.githubusercontent.com/ILLKX/Windows-VirtIO/master/README.md"
-    "https://sourceforge.net/projects/android-x86/rss?path=/Release%209.0"
+    "https://sourceforge.net/projects/android-x86/rss"
+    # SourceForge limits feeds to the 100 newest files, including changelogs
+    # and checksums. Include the root for new releases and split older lines.
+    "https://sourceforge.net/projects/blissos-x86/rss?path=/Official"
+    "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS14/FOSS"
+    "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS14/OpenGApps"
+    "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS15/FOSS"
+    "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS15/Gapps"
+    "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS16/FOSS"
+    "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOS16/Gapps"
+    "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOSZenith/FOSS"
+    "https://sourceforge.net/projects/blissos-x86/rss?path=/Official/BlissOSZenith/Gapps"
     "https://raw.githubusercontent.com/oneclickvirt/pve/main/extra_scripts/configure_macos.sh"
     "https://raw.githubusercontent.com/oneclickvirt/pve/main/scripts/install_macos_images.sh"
 )
@@ -36,14 +47,81 @@ MACOS_INSTALLER_REFS=(
 # The former OSDN mirror directory returns 404. Read the official SourceForge
 # release feed above instead of repeatedly querying the retired mirror.
 ANDROID_X86_DIRS=()
-# Keep both amd64 installers even if the SourceForge RSS feed is unavailable.
+# Pinned ISO fallbacks for offline feeds. Retain each version, device and flavor.
 ANDROID_X86_INSTALLER_REFS=(
-    "https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download"
+    "https://sourceforge.net/projects/android-x86/files/Release%207.1/android-x86_64-7.1-r5-k419.iso/download"
+    "https://sourceforge.net/projects/android-x86/files/Release%207.1/android-x86_64-7.1-r5.iso/download"
+    "https://sourceforge.net/projects/android-x86/files/Release%208.1/android-x86_64-8.1-r6-k49.iso/download"
+    "https://sourceforge.net/projects/android-x86/files/Release%208.1/android-x86_64-8.1-r6.iso/download"
     "https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2-k49.iso/download"
+    "https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download"
 )
 
 BLISSOS_INSTALLER_REFS=(
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/FOSS/Generic/Bliss-v14.10-x86_64-OFFICIAL-foss-20230704.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/FOSS/Generic/Bliss-v14.10.1-x86_64-OFFICIAL-foss-20240220.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/FOSS/Generic/Bliss-v14.10.2-x86_64-OFFICIAL-foss-20240603.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/FOSS/Generic/Bliss-v14.10.3-x86_64-OFFICIAL-foss-20241012.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/FOSS/Go/Bliss-Go-v14.10.1-x86_64-OFFICIAL-foss-20240116.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/FOSS/Go/Bliss-Go-v14.10.2-x86_64-OFFICIAL-foss-20240603.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/FOSS/Go/Bliss-Go-v14.10.3-x86_64-OFFICIAL-foss-20241012.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/FOSS/Surface/Bliss-Surface-v14.10.1-x86_64-OFFICIAL-foss-20240220.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/FOSS/Surface/Bliss-Surface-v14.10.2-x86_64-OFFICIAL-foss-20240603.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/FOSS/Surface/Bliss-Surface-v14.10.3-x86_64-OFFICIAL-foss-20241013.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/OpenGApps/Generic/Bliss-v14.10-x86_64-OFFICIAL-opengapps-20230704.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/OpenGApps/Generic/Bliss-v14.10.1-x86_64-OFFICIAL-opengapps-20240226.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/OpenGApps/Generic/Bliss-v14.10.2-x86_64-OFFICIAL-opengapps-20240603.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/OpenGApps/Generic/Bliss-v14.10.3-x86_64-OFFICIAL-opengapps-20241012.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/OpenGApps/Go/Bliss-Go-v14.10.1-x86_64-OFFICIAL-opengapps-20240220.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/OpenGApps/Go/Bliss-Go-v14.10.2-x86_64-OFFICIAL-opengapps-20240603.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/OpenGApps/Go/Bliss-Go-v14.10.3-x86_64-OFFICIAL-opengapps-20241012.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/OpenGApps/Surface/Bliss-Surface-v14.10.1-x86_64-OFFICIAL-opengapps-20240116.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/OpenGApps/Surface/Bliss-Surface-v14.10.2-x86_64-OFFICIAL-opengapps-20240603.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS14/OpenGApps/Surface/Bliss-Surface-v14.10.3-x86_64-OFFICIAL-opengapps-20241013.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/FOSS/Generic/Bliss-v15.8.6-x86_64-OFFICIAL-foss-20230703.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/FOSS/Generic/Bliss-v15.9-x86_64-OFFICIAL-foss-20240114.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.1-x86_64-OFFICIAL-foss-20240602.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/FOSS/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-foss-20241011.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/FOSS/Go/Bliss-Go-v15.9-x86_64-OFFICIAL-foss-20240116.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/FOSS/Go/Bliss-Go-v15.9.1-x86_64-OFFICIAL-foss-20240602.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/FOSS/Go/Bliss-Go-v15.9.2-x86_64-OFFICIAL-foss-20241012.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/FOSS/Surface/Bliss-Surface-v15.9-x86_64-OFFICIAL-foss-20240114.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/FOSS/Surface/Bliss-Surface-v15.9.1-x86_64-OFFICIAL-foss-20240602.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/FOSS/Surface/Bliss-Surface-v15.9.2-x86_64-OFFICIAL-foss-20241012.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/Gapps/Generic/Bliss-v15.8.6-x86_64-OFFICIAL-gapps-20230703.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/Gapps/Generic/Bliss-v15.9-x86_64-OFFICIAL-gapps-20240114.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/Gapps/Generic/Bliss-v15.9.1-x86_64-OFFICIAL-gapps-20240602.iso/download"
     "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/Gapps/Generic/Bliss-v15.9.2-x86_64-OFFICIAL-gapps-20241012.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/Gapps/Go/Bliss-Go-v15.9-x86_64-OFFICIAL-gapps-20240115.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/Gapps/Go/Bliss-Go-v15.9.1-x86_64-OFFICIAL-gapps-20240603.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/Gapps/Go/Bliss-Go-v15.9.2-x86_64-OFFICIAL-gapps-20241012.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/Gapps/Surface/Bliss-Surface-v15.9-x86_64-OFFICIAL-gapps-20240114.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/Gapps/Surface/Bliss-Surface-v15.9.1-x86_64-OFFICIAL-gapps-20240602.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS15/Gapps/Surface/Bliss-Surface-v15.9.2-x86_64-OFFICIAL-gapps-20241012.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Generic/Bliss-v16.9.4-x86_64-OFFICIAL-foss-20240211.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Generic/Bliss-v16.9.6-x86_64-OFFICIAL-foss-20240603.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Go/Bliss-Go-v16.9.4-x86_64-OFFICIAL-foss-20240220.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Go/Bliss-Go-v16.9.5-x86_64-OFFICIAL-foss-20240529.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Go/Bliss-Go-v16.9.6-x86_64-OFFICIAL-foss-20240603.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Go/Bliss-Go-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Surface/Bliss-Surface-v16.9.4-x86_64-OFFICIAL-foss-20240211.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Surface/Bliss-Surface-v16.9.5-x86_64-OFFICIAL-foss-20240526.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Surface/Bliss-Surface-v16.9.6-x86_64-OFFICIAL-foss-20240603.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/FOSS/Surface/Bliss-Surface-v16.9.7-x86_64-OFFICIAL-foss-20241012.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/Gapps/Generic/Bliss-v16.9.4-x86_64-OFFICIAL-gapps-20240220.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/Gapps/Generic/Bliss-v16.9.6-x86_64-OFFICIAL-gapps-20240602.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/Gapps/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-gapps-20241011.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/Gapps/Go/Bliss-Go-v16.9.4-x86_64-OFFICIAL-gapps-20240211.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/Gapps/Go/Bliss-Go-v16.9.6-x86_64-OFFICIAL-gapps-20240602.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/Gapps/Go/Bliss-Go-v16.9.7-x86_64-OFFICIAL-gapps-20241012.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/Gapps/Surface/Bliss-Surface-v16.9.4-x86_64-OFFICIAL-gapps-20240211.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/Gapps/Surface/Bliss-Surface-v16.9.6-x86_64-OFFICIAL-gapps-20240603.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16/Gapps/Surface/Bliss-Surface-v16.9.7-x86_64-OFFICIAL-gapps-20241012.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOSZenith/FOSS/Generic/Bliss-Zenith-v16.9.4-x86_64-OFFICIAL-foss-20240218.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOSZenith/FOSS/Generic/Bliss-Zenith-v16.9.6-x86_64-OFFICIAL-foss-20240715.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOSZenith/Gapps/Generic/Bliss-Zenith-v16.9.4-x86_64-OFFICIAL-gapps-20240218.iso/download"
+    "https://sourceforge.net/projects/blissos-x86/files/Official/BlissOSZenith/Gapps/Generic/Bliss-Zenith-v16.9.6-x86_64-OFFICIAL-gapps-20240715.iso/download"
 )
 
 API_ENDPOINTS=(
@@ -63,18 +141,67 @@ EXTRA_IMAGE_REFS=(
     "docker://spiritlhl/wds:10"
     "docker://spiritlhl/wds:2019"
     "docker://spiritlhl/wds:2022"
-    "docker://redroid/redroid:8.1.0-latest"
-    "docker://redroid/redroid:9.0.0-latest"
+    "docker://dockurr/windows:11"
+    "docker://dockurr/windows:11l"
+    "docker://dockurr/windows:11e"
+    "docker://dockurr/windows:10"
+    "docker://dockurr/windows:10l"
+    "docker://dockurr/windows:10e"
+    "docker://dockurr/windows:8e"
+    "docker://dockurr/windows:7u"
+    "docker://dockurr/windows:vu"
+    "docker://dockurr/windows:xp"
+    "docker://dockurr/windows:2k"
+    "docker://dockurr/windows:me"
+    "docker://dockurr/windows:98"
+    "docker://dockurr/windows:95"
+    "docker://dockurr/windows:2025"
+    "docker://dockurr/windows:2022"
+    "docker://dockurr/windows:2019"
+    "docker://dockurr/windows:2016"
+    "docker://dockurr/windows:2012"
+    "docker://dockurr/windows:2008"
+    "docker://dockurr/windows:2003"
     "docker://redroid/redroid:10.0.0-latest"
     "docker://redroid/redroid:11.0.0-latest"
     "docker://redroid/redroid:12.0.0-latest"
+    "docker://redroid/redroid:12.0.0_64only-latest"
+    "docker://redroid/redroid:13.0.0-latest"
+    "docker://redroid/redroid:13.0.0_64only-latest"
+    "docker://redroid/redroid:14.0.0-latest"
+    "docker://redroid/redroid:14.0.0_64only-latest"
+    "docker://redroid/redroid:15.0.0-latest"
+    "docker://redroid/redroid:15.0.0_64only-latest"
+    "docker://redroid/redroid:16.0.0-latest"
+    "docker://redroid/redroid:16.0.0_64only-latest"
+    "docker://redroid/redroid:8.1.0-latest"
+    "docker://redroid/redroid:9.0.0-latest"
+    "docker://budtmo/docker-android:emulator_10.0"
+    "docker://budtmo/docker-android:emulator_11.0"
+    "docker://budtmo/docker-android:emulator_12.0"
+    "docker://budtmo/docker-android:emulator_13.0"
     "docker://budtmo/docker-android:emulator_14.0"
+    "docker://budtmo/docker-android:emulator_9.0"
+    "docker://budtmo/docker-android:emulator_playstore_11.0"
+    "docker://budtmo/docker-android:emulator_playstore_12.0"
+    "docker://budtmo/docker-android:emulator_playstore_13.0"
+    "docker://budtmo/docker-android:emulator_playstore_14.0"
     "docker://ghcr.io/tiann/idroid:latest"
+    "docker://ghcr.io/tiann/idroid:v0.5"
+    "docker://ghcr.io/tiann/idroid:v0.6"
+    "docker://ghcr.io/tiann/idroid:v0.7"
+    "docker://ghcr.io/tiann/idroid:v0.7.1"
+    "docker://ghcr.io/tiann/idroid:v0.8"
+    "docker://ghcr.io/tiann/idroid:v0.9"
+    "docker://ghcr.io/tiann/idroid:v0.10"
+    "docker://ghcr.io/tiann/idroid:v0.11.0"
+    "docker://ghcr.io/tiann/idroid:v0.12.0"
     "docker://dockurr/macos:11"
     "docker://dockurr/macos:12"
     "docker://dockurr/macos:13"
     "docker://dockurr/macos:14"
     "docker://dockurr/macos:15"
+    "docker://dockurr/macos:26"
 )
 
 log() {
@@ -169,6 +296,54 @@ emit_urls_from_text_source() {
         sed -E 's#^download\.testip\.xyz/#https://download.testip.xyz/#I'
 }
 
+# Only include OS selectors with a public runtime. Build tags, SHA aliases,
+# older single-architecture ReDroid images and prereleases are not selectors.
+emit_runtime_urls() {
+    local repo page response token
+    for repo in redroid/redroid budtmo/docker-android; do
+        for page in {1..10}; do
+            response=$(curl -fsSL --connect-timeout 8 --max-time 25 \
+                "https://hub.docker.com/v2/repositories/$repo/tags?page_size=100&page=$page") || break
+            jq -r --arg repo "$repo" '
+                .results[]? |
+                [.images[]? | select(.os == "linux") | .architecture] as $arches |
+                select($arches | index("amd64")) |
+                select(if $repo == "redroid/redroid"
+                    then (.name | test("^[0-9]+[.][0-9]+[.][0-9]+(_64only)?-latest$")) and ($arches | index("arm64"))
+                    else (.name | test("^emulator_(playstore_)?[0-9]+[.][0-9]+$")) end) |
+                "docker://" + $repo + ":" + .name' <<<"$response" || break
+            jq -e '.next' <<<"$response" >/dev/null || break
+        done
+    done
+    # Use actual published GHCR tags, not GitHub releases without an image.
+    token=$(curl -fsS --max-time 15 'https://ghcr.io/token?service=ghcr.io&scope=repository:tiann/idroid:pull' |
+        jq -er '.token | select(test("^[A-Za-z0-9_./+=-]+$"))') || return 1
+    printf 'header = "Authorization: Bearer %s"\n' "$token" |
+        curl -fsS --max-time 20 -K - 'https://ghcr.io/v2/tiann/idroid/tags/list?n=1000' |
+        jq -r '.tags[]? | select(test("^v[0-9]+[.][0-9]+([.][0-9]+)?$")) | "docker://ghcr.io/tiann/idroid:" + .'
+}
+
+# Keep the newest dated build of each official Bliss OS release, flavor
+# and hardware variant. Ignore text files, archives and 32-bit Android.
+filter_catalogue() {
+    LC_ALL=C awk '
+        /\/opencore[.]iso([?#]|$|\/download)/ || /\/android-x86-[0-9]/ { next }
+        /^https:\/\/sourceforge[.]net\/projects\/android-x86\// {
+            if ($0 ~ /\/files\/Release%20[0-9.]+\/android-x86_64-[0-9.]+-r[0-9]+(-k[0-9]+)?[.]iso\/download$/) print
+            next
+        }
+        /^https:\/\/sourceforge[.]net\/projects\/blissos-x86\// {
+            if ($0 !~ /\/files\/Official\/BlissOS([0-9]+|Zenith)\/(FOSS|OpenGApps|Gapps|Vanilla)\/(Generic|Go|Surface)\/Bliss(-Go|-Surface|-Zenith)?-v[0-9.]+-x86_64-OFFICIAL-(foss|opengapps|gapps|vanilla)-[0-9]+[.]iso\/download$/) next
+            key=$0
+            sub(/-[0-9]+[.]iso\/download$/, "", key)
+            if (length($0)-length(key) == 22 && $0 > selected[key]) selected[key]=$0
+            next
+        }
+        { print }
+        END { for (k in selected) print selected[k] }
+    ' | LC_ALL=C sort -u
+}
+
 emit_android_x86_urls() {
     local dir_url="$1"
     local content
@@ -239,6 +414,9 @@ main() {
         sleep 1
     done
 
+    if ! emit_runtime_urls >>"$tmp_file"; then
+        log "WARN: runtime discovery incomplete, keeping pinned runtime references"
+    fi
     log "Adding installer and special runtime image references"
     printf '%s\n' "${MACOS_INSTALLER_REFS[@]}" >>"${tmp_file}"
     printf '%s\n' "${ANDROID_X86_INSTALLER_REFS[@]}" >>"${tmp_file}"
@@ -252,8 +430,7 @@ main() {
 
     # OpenCore is a boot accessory, not an operating system. Only the
     # x86_64 builds of Android-x86 can be offered as amd64 installers.
-    awk '!/\/opencore[.]iso([?#]|$)/ && !/\/android-x86-[0-9]/' "$tmp_file" |
-        LC_ALL=C sort -u >"$OUTPUT_FILE"
+    filter_catalogue <"$tmp_file" >"$OUTPUT_FILE"
 
     local url_count
     url_count=$(wc -l <"$OUTPUT_FILE" | tr -d ' ')

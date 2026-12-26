@@ -42,8 +42,11 @@ echo 'Official Android feed and empty-source fallback tests passed'
     trap 'rm -rf "$fixture_dir"' EXIT
     OUTPUT_FILE="$fixture_dir/images.txt"
     REPOS=(oneclickvirt/test)
+    # Assigned here and consumed by main in the sourced auto.sh.
+    # shellcheck disable=SC2034
     RAW_LIST_SOURCES=(test)
     get_working_api() { echo https://api.test; }
+    emit_runtime_urls() { return 1; }
     emit_repo_download_urls() { echo 'https://example.org/alpine.tar.gz'; }
     sleep() { :; }
     for state in online offline; do
@@ -62,3 +65,27 @@ echo 'Official Android feed and empty-source fallback tests passed'
     done
 )
 echo 'Mobile runtimes and installer fallback tests passed'
+
+# The public RSS is limited to 100 files and includes .iso.sha256,
+# multiple dates per flavor, and hardware-specific builds.
+prefix=https://sourceforge.net/projects/blissos-x86/files/Official/BlissOS16
+old="$prefix/FOSS/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-foss-20240910.iso/download"
+new="$prefix/FOSS/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso/download"
+other="$prefix/Gapps/Generic/Bliss-v16.9.7-x86_64-OFFICIAL-gapps-20241011.iso/download"
+go="$prefix/FOSS/Go/Bliss-Go-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso/download"
+got=$(printf '%s\n' "$old" "$new" "$other" "$go" "$old" "${new%/download}.sha256/download" "${new/x86_64/arm64}" "${new/Official/Archive}" | filter_catalogue)
+[[ "$got" == "$(printf '%s\n' "$new" "$other" "$go" | LC_ALL=C sort)" ]]
+[[ $(printf '%s\n' "${BLISSOS_INSTALLER_REFS[@]}" | filter_catalogue | wc -l) -ge 64 ]]
+[[ $(printf '%s\n' "${ANDROID_X86_INSTALLER_REFS[@]}" | filter_catalogue | wc -l) -ge 6 ]]
+curl() {
+    case "${!#}" in
+        *redroid/redroid*) echo '{"results":[{"name":"18.0.0-latest","images":[{"os":"linux","architecture":"arm64"},{"os":"linux","architecture":"amd64"}]},{"name":"19.0.0-latest","images":[{"os":"linux","architecture":"arm64"}]}]}' ;;
+        *docker-android*) echo '{"results":[{"name":"emulator_playstore_15.0","images":[{"os":"linux","architecture":"amd64"}]},{"name":"emulator_14.0_v123","images":[{"os":"linux","architecture":"amd64"}]}]}' ;;
+        *ghcr.io/token*) echo '{"token":"mock"}' ;;
+        *ghcr.io/v2*) cat >/dev/null; echo '{"tags":["latest","v0.20.0","sha-123","0.20","v1-beta"]}' ;;
+        *) return 1 ;;
+    esac
+}
+result=$(emit_runtime_urls)
+[[ "$result" == $'docker://redroid/redroid:18.0.0-latest\ndocker://budtmo/docker-android:emulator_playstore_15.0\ndocker://ghcr.io/tiann/idroid:v0.20.0' ]]
+echo 'Variant selection and multi-architecture runtime tests passed'
