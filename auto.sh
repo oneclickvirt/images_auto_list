@@ -283,11 +283,29 @@ emit_repo_download_urls() {
     done
 }
 
+# A successful HTTP response may still be an empty or truncated README.
+# Keep the last published list for that Windows source on transient failures.
+emit_windows_urls() {
+    local source_url="$1" prefix urls
+    case "$source_url" in
+        */ILLKX/Windows/*) prefix='https://download.testip.xyz/windows/' ;;
+        */ILLKX/Windows-VirtIO/*) prefix='https://download.testip.xyz/Windows-VirtIO/' ;;
+        *) return 1 ;;
+    esac
+    if urls=$(emit_urls_from_text_source "$source_url" | awk -v base="$prefix" 'index($0, base) == 1 && /[.]iso$/') && [[ -n "$urls" ]]; then
+        printf '%s\n' "$urls"
+        return 0
+    fi
+    log "WARN: no installers from $source_url, using previous publication for $prefix"
+    [[ -s "$OUTPUT_FILE" ]] || return 1
+    awk -v base="$prefix" 'index($0, base) == 1 && /[.]iso$/ {print; seen=1} END {exit !seen}' "$OUTPUT_FILE"
+}
+
 emit_urls_from_text_source() {
     local source_url="$1"
     local content
 
-    if ! content=$(curl -fsSL --connect-timeout 10 --max-time 30 -H "User-Agent: ${USER_AGENT}" "$source_url"); then
+    if ! content=$(curl -fsSL --retry 2 --retry-max-time 50 --connect-timeout 10 --max-time 30 -H "User-Agent: ${USER_AGENT}" "$source_url"); then
         log "WARN: failed to fetch raw list source: ${source_url}"
         return 1
     fi
@@ -399,7 +417,12 @@ main() {
     local source_url
     for source_url in "${RAW_LIST_SOURCES[@]}"; do
         log "Processing raw image source: ${source_url}"
-        if ! emit_urls_from_text_source "$source_url" >>"${tmp_file}"; then
+        if [[ "$source_url" == */ILLKX/Windows* ]]; then
+            if ! emit_windows_urls "$source_url" >>"${tmp_file}"; then
+                log "ERROR: no usable installers for $source_url"
+                exit 1
+            fi
+        elif ! emit_urls_from_text_source "$source_url" >>"${tmp_file}"; then
             failed_repos=$((failed_repos + 1))
         fi
         sleep 1

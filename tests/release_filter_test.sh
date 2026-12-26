@@ -89,3 +89,16 @@ curl() {
 result=$(emit_runtime_urls)
 [[ "$result" == $'docker://redroid/redroid:18.0.0-latest\ndocker://budtmo/docker-android:emulator_playstore_15.0\ndocker://ghcr.io/tiann/idroid:v0.20.0' ]]
 echo 'Variant selection and multi-architecture runtime tests passed'
+
+(
+    OUTPUT_FILE=$(mktemp)
+    trap 'rm -f "$OUTPUT_FILE"' EXIT
+    printf '%s\n' https://download.testip.xyz/windows/old.iso https://download.testip.xyz/Windows-VirtIO/other.iso > "$OUTPUT_FILE"
+    src='https://raw.githubusercontent.com/ILLKX/Windows/master/README.md'
+    curl() { printf 'No valid assets'; }
+    [[ $(emit_windows_urls "$src") == https://download.testip.xyz/windows/old.iso ]]
+    curl() { return 22; }
+    [[ $(emit_windows_urls "$src") == https://download.testip.xyz/windows/old.iso ]]
+    curl() { printf '<a href="https://download.testip.xyz/windows/new.iso">'; }
+    [[ $(emit_windows_urls "$src") == https://download.testip.xyz/windows/new.iso ]]
+)
