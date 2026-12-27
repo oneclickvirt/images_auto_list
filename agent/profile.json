@@ -4,7 +4,9 @@
   "skill_name": "oneclickvirt-images-auto-list",
   "purpose": "Generate and verify OneClickVirt's public image seed catalogue.",
   "notes": [
-    "Inspect auto.sh and its release filtering before changing images.txt. Preserve OS tag and architecture distinctions and retain the existing validation/filter tests."
+    "Inspect auto.sh and its release filtering before changing images.txt. Preserve OS tag and architecture distinctions and retain the existing validation/filter tests.",
+    "The catalogue includes Android-x86 and BlissOS installer feeds, ReDroid and docker-android tags, iDroid GHCR tags, and macOS installer/runtime references. Dynamic-source failures preserve pinned fallbacks; listed URLs do not guarantee host compatibility.",
+    "iDroid requires a compatible native ARM64 Linux host, kernel 5.13 or newer, seccomp=unconfined, at least 8 GB RAM and 40 GB disk, plus upstream firmware initialization."
   ],
   "guide": "https://www.spiritlhl.net/guide/agent_integrations.html",
   "releases": false,
@@ -14,6 +16,8 @@
   ],
   "purpose_zh": "生成和校验 OneClickVirt 公开镜像种子目录。",
   "notes_zh": [
-    "修改 images.txt 前核对 auto.sh 及其 Release 过滤逻辑，保留系统标签和架构区分，并运行现有过滤测试。"
+    "修改 images.txt 前核对 auto.sh 及其 Release 过滤逻辑，保留系统标签和架构区分，并运行现有过滤测试。",
+    "目录包含 Android-x86、BlissOS 安装器 feed，ReDroid、docker-android tag，iDroid GHCR tag，以及 macOS 安装器/runtime 引用。动态来源失败会保留固定回退项，列出 URL 不代表宿主机兼容。",
+    "iDroid 需要兼容的原生 ARM64 Linux 宿主机、5.13 或更新内核、seccomp=unconfined、至少 8 GB 内存和 40 GB 磁盘，并按上游流程初始化固件。"
   ]
 }

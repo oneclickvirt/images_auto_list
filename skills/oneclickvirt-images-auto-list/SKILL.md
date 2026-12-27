@@ -13,6 +13,8 @@ metadata:
 Generate and verify OneClickVirt's public image seed catalogue.
 
 - Inspect auto.sh and its release filtering before changing images.txt. Preserve OS tag and architecture distinctions and retain the existing validation/filter tests.
+- The generated catalogue combines Linux image release assets with Android-x86 and BlissOS installer feeds, ReDroid and docker-android runtime tags, iDroid GHCR tags, and macOS installer/runtime references. Dynamic-source failures keep the pinned fallback set; a listed URL does not certify that a host can run it.
+- iDroid entries need a compatible native ARM64 Linux host, kernel 5.13 or newer, `seccomp=unconfined`, at least 8 GB RAM and 40 GB disk, plus upstream firmware initialization. Verify these requirements before attempting deployment.
 
 ## Install and update
 

@@ -13,6 +13,8 @@ metadata:
 生成和校验 OneClickVirt 公开镜像种子目录。
 
 - 修改 images.txt 前核对 auto.sh 及其 Release 过滤逻辑，保留系统标签和架构区分，并运行现有过滤测试。
+- 生成目录会汇总 Linux 镜像 release、Android-x86 与 BlissOS 安装器 feed、ReDroid 与 docker-android runtime tag、iDroid GHCR tag，以及 macOS 安装器和 runtime 引用。动态来源失败时保留固定回退项；列出 URL 不代表宿主机具备运行条件。
+- iDroid 需要兼容的原生 ARM64 Linux 宿主机、5.13 或更新内核、`seccomp=unconfined`、至少 8 GB 内存和 40 GB 磁盘，并需按上游流程初始化固件。部署前先核对这些条件。
 
 ## 安装和更新
 

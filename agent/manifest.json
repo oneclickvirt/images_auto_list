@@ -3,8 +3,8 @@
   "skill_name": "oneclickvirt-images-auto-list",
   "mcp": false,
   "files": {
-    "agent/profile.json": "4cb4ac39cea4e402a7f365c2391bd74d732f9087aabf0cfeb201370d8933111e",
-    "skills/oneclickvirt-images-auto-list/SKILL.md": "af4f92d889a1164f8040390080a289a5f57de8284244b0f30982ab15e72afeb3",
-    "skills/oneclickvirt-images-auto-list/SKILL_ZH.md": "27925fb0fde0113a5324da0eb8adc90269d7fc64881c9ca37a5ab36efc29427b"
+    "agent/profile.json": "b6d2284f1335411609c54b3c78341645ceaa97ba1de358efd8d70796e83061db",
+    "skills/oneclickvirt-images-auto-list/SKILL.md": "5428027a027160955567ca9a4e9ee0ed951eceacd11468a06728aa6729c16cee",
+    "skills/oneclickvirt-images-auto-list/SKILL_ZH.md": "bbc6756fd2091ffc3736d712d76e0828370d9acaad191dd57c8fe49a1b07ad9c"
   }
 }
