@@ -288,20 +288,29 @@ emit_repo_download_urls() {
 
 # A successful HTTP response may still be an empty or truncated README.
 # Keep the last published list for that Windows source on transient failures.
+filter_windows_urls() {
+    awk -v base="$1" '
+        { sub(/^https:\/\/download[.]testip[.]xyz\/Windows-VirtIO\//, "https://download.testip.xyz/windows-virtio/") }
+        index($0, base) == 1 && /[.]iso$/ && !seen[$0]++ {print; found=1}
+        END {exit !found}'
+}
+
 emit_windows_urls() {
     local source_url="$1" prefix urls
     case "$source_url" in
         */ILLKX/Windows/*) prefix='https://download.testip.xyz/windows/' ;;
-        */ILLKX/Windows-VirtIO/*) prefix='https://download.testip.xyz/Windows-VirtIO/' ;;
+        # The upstream index is case-sensitive. The published directory is
+        # lowercase even though its GitHub repository name uses capitals.
+        */ILLKX/Windows-VirtIO/*) prefix='https://download.testip.xyz/windows-virtio/' ;;
         *) return 1 ;;
     esac
-    if urls=$(emit_urls_from_text_source "$source_url" | awk -v base="$prefix" 'index($0, base) == 1 && /[.]iso$/') && [[ -n "$urls" ]]; then
+    if urls=$(emit_urls_from_text_source "$source_url" | filter_windows_urls "$prefix") && [[ -n "$urls" ]]; then
         printf '%s\n' "$urls"
         return 0
     fi
     log "WARN: no installers from $source_url, using previous publication for $prefix"
     [[ -s "$OUTPUT_FILE" ]] || return 1
-    awk -v base="$prefix" 'index($0, base) == 1 && /[.]iso$/ {print; seen=1} END {exit !seen}' "$OUTPUT_FILE"
+    filter_windows_urls "$prefix" < "$OUTPUT_FILE"
 }
 
 emit_urls_from_text_source() {

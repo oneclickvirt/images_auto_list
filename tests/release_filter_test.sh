@@ -108,4 +108,9 @@ echo 'Variant selection and multi-architecture runtime tests passed'
     [[ $(emit_windows_urls "$src") == https://download.testip.xyz/windows/old.iso ]]
     curl() { printf '<a href="https://download.testip.xyz/windows/new.iso">'; }
     [[ $(emit_windows_urls "$src") == https://download.testip.xyz/windows/new.iso ]]
+    src='https://raw.githubusercontent.com/ILLKX/Windows-VirtIO/master/README.md'
+    curl() { return 22; }
+    [[ $(emit_windows_urls "$src") == https://download.testip.xyz/windows-virtio/other.iso ]]
+    curl() { printf '%s\n' https://download.testip.xyz/Windows-VirtIO/Case.ISO.iso https://download.testip.xyz/windows-virtio/Case.ISO.iso https://download.testip.xyz/windows/wrong.iso; }
+    [[ $(emit_windows_urls "$src") == https://download.testip.xyz/windows-virtio/Case.ISO.iso ]]
 )
