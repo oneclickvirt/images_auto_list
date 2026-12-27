@@ -114,3 +114,60 @@ echo 'Variant selection and multi-architecture runtime tests passed'
     curl() { printf '%s\n' https://download.testip.xyz/Windows-VirtIO/Case.ISO.iso https://download.testip.xyz/windows-virtio/Case.ISO.iso https://download.testip.xyz/windows/wrong.iso; }
     [[ $(emit_windows_urls "$src") == https://download.testip.xyz/windows-virtio/Case.ISO.iso ]]
 )
+
+# One producer failure must not drop Linux images from the next publication.
+(
+    scratch=$(mktemp -d)
+    trap 'rm -rf "$scratch"' EXIT
+    OUTPUT_FILE="$scratch/images.txt"
+    cached=https://github.com/oneclickvirt/lxd_images/releases/download/debian/stable.zip
+    sample_url=https://github.com/oneclickvirt/lxd_images/releases/download/debian/current.zip
+    printf '%s\n' "$cached" "$cached.ci-stage-1" "$cached.ci-backup-1" \
+        "${cached/debian/processed}" "${cached/debian/legacy-archived}" "${cached/lxd_images/incus_images}" >"$OUTPUT_FILE"
+    emit_repo_download_urls() { echo "$sample_url"; return 22; }
+    append_repo_snapshot oneclickvirt/lxd_images api "$scratch/result"
+    [[ $(cat "$scratch/result") == "$cached" ]]
+    emit_repo_download_urls() { :; }
+    append_repo_snapshot oneclickvirt/lxd_images api "$scratch/empty"
+    [[ $(cat "$scratch/empty") == "$cached" ]]
+    if append_repo_snapshot oneclickvirt/kvm_images api "$scratch/none"; then exit 1; fi
+    emit_repo_download_urls() { echo "$sample_url"; }
+    append_repo_snapshot oneclickvirt/lxd_images api "$scratch/current"
+    [[ $(cat "$scratch/current") == "$sample_url" ]]
+)
+(
+    export CATALOG_GITHUB_TOKEN=test-only
+    curl() {
+        if [[ "${!#}" == https://api.github.com/* ]]; then
+            [[ "$*" != *test-only* && "$*" == *'@-'* && "$(cat)" == 'Authorization: Bearer test-only' ]] || return 1
+        else
+            [[ "$*" != *test-only* && "$*" != *'@-'* ]] || return 1
+        fi
+        printf '%s\n' '{"message":"rate limit"}'
+    }
+    release_api_json https://api.github.com/repos/oneclickvirt/lxd_images >/dev/null
+    release_api_json https://mirror.example/repos/oneclickvirt/lxd_images >/dev/null
+    if emit_repo_download_urls oneclickvirt/lxd_images https://api.github.com; then exit 1; fi
+)
+echo 'Linux snapshot recovery and GitHub authentication isolation passed'
+(
+    scratch=$(mktemp -d)
+    trap 'rm -rf "$scratch"' EXIT
+    OUTPUT_FILE="$scratch/images.txt"
+    printf '%s\n' 'https://github.com/oneclickvirt/lxd_images/releases/download/alpine/existing.zip' >"$OUTPUT_FILE"
+    cp "$OUTPUT_FILE" "$scratch/original"
+    # shellcheck disable=SC2034
+    REPOS=(oneclickvirt/lxd_images oneclickvirt/incus_images)
+    get_working_api() { echo https://api.test; }
+    sleep() { :; }
+    release_api_json() {
+        if [[ "$1" == *'page=1' ]]; then
+            jq -nc '[range(100) | {tag_name:"linux",assets:[{name:"a.zip",size:1,state:"uploaded",browser_download_url:"https://example.org/partial.zip"}]}]'
+        else
+            return 22
+        fi
+    }
+    if (main); then echo 'Missing cache must prevent publication' >&2; exit 1; fi
+    cmp "$OUTPUT_FILE" "$scratch/original"
+)
+echo 'Page failure leaves the last complete catalogue intact'

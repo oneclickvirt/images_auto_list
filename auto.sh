@@ -219,11 +219,23 @@ require_command() {
     fi
 }
 
+release_api_json() {
+    local url="$1"
+    # Never send the workflow credential through a mirror or follow an
+    # authenticated request to an unrelated host. Keep public fallbacks.
+    if [[ "$url" == https://api.github.com/repos/oneclickvirt/* && -n "${CATALOG_GITHUB_TOKEN:-}" ]]; then
+        printf 'Authorization: Bearer %s\n' "$CATALOG_GITHUB_TOKEN" |
+            curl -fsS --connect-timeout 10 --max-time 45 --retry 2 -H @- -H "User-Agent: ${USER_AGENT}" "$url"
+    else
+        curl -fsSL --connect-timeout 10 --max-time 45 --retry 2 -H "User-Agent: ${USER_AGENT}" "$url"
+    fi
+}
+
 test_api_endpoint() {
     local endpoint="$1"
     local test_url="${endpoint}/repos/oneclickvirt/lxc_amd64_images"
 
-    curl -fsSL --connect-timeout 5 --max-time 10 -H "User-Agent: ${USER_AGENT}" "${test_url}" |
+    release_api_json "${test_url}" |
         jq -e '.full_name? == "oneclickvirt/lxc_amd64_images" or .name? == "lxc_amd64_images"' >/dev/null
 }
 
@@ -257,14 +269,17 @@ emit_repo_download_urls() {
     while true; do
         local url="${api_base}/repos/${repo}/releases?per_page=100&page=${page}"
         local releases_data
-        if ! releases_data=$(curl -fsSL --connect-timeout 10 --max-time 45 --retry 2 -H "User-Agent: ${USER_AGENT}" "$url"); then
+        if ! releases_data=$(release_api_json "$url"); then
             log "WARN: failed to fetch releases for ${repo} from page ${page}"
             return 1
         fi
 
         local release_count
-        release_count=$(jq 'length' <<<"${releases_data}")
-        if [[ ! "$release_count" =~ ^[0-9]+$ ]] || [ "$release_count" -eq 0 ]; then
+        if ! release_count=$(jq -er 'if type == "array" and all(.[]; (.assets | type) == "array") then length else error("invalid releases") end' <<<"$releases_data"); then
+            log "WARN: invalid releases for $repo on page $page"
+            return 1
+        fi
+        if [ "$release_count" -eq 0 ]; then
             break
         fi
 
@@ -280,10 +295,32 @@ emit_repo_download_urls() {
             if [ -n "$download_url" ] && ! should_exclude_url "$download_url"; then
                 printf '%s\n' "$download_url"
             fi
-        done
+        done || return 1
 
+        if (( release_count < 100 )); then break; fi
         page=$((page + 1))
+        if (( page > 100 )); then return 1; fi
     done
+}
+
+# Keep a complete per-repository snapshot. A failed page must not publish
+# the preceding pages alone. A successful refresh may retire old releases.
+append_repo_snapshot() {
+    local repo="$1" endpoint="$2" target="$3" fresh cached
+    if fresh=$(emit_repo_download_urls "$repo" "$endpoint") && [[ -n "$fresh" ]]; then
+        printf '%s\n' "$fresh" >>"$target"
+        return
+    fi
+    if [[ -s "$OUTPUT_FILE" ]] && cached=$(awk -v prefix="https://github.com/$repo/releases/download/" '
+        index($0,prefix)==1 && $0 !~ /[.]ci-(stage|backup)-/ &&
+            index($0,prefix "processed/")!=1 && index($0,prefix "legacy-archived/")!=1 { print }
+    ' "$OUTPUT_FILE") && [[ -n "$cached" ]]; then
+        log "WARN: keeping the last published entries for $repo"
+        printf '%s\n' "$cached" >>"$target"
+        return
+    fi
+    log "ERROR: no valid release snapshot for $repo"
+    return 1
 }
 
 # A successful HTTP response may still be an empty or truncated README.
@@ -410,18 +447,17 @@ main() {
     log "Using API endpoint: ${working_api}"
 
     local tmp_file
-    tmp_file=$(mktemp)
-    # Use double quotes so ${tmp_file} is expanded now (at trap-setup time),
-    # not later when the EXIT trap fires and the local variable is out of scope.
-    # shellcheck disable=SC2064
-    trap "rm -f '${tmp_file}'" EXIT
+    catalog_work=$(mktemp -d "${OUTPUT_FILE}.work.XXXXXXXX")
+    trap 'rm -rf -- "$catalog_work"' EXIT
+    tmp_file="$catalog_work/inputs"
+    : >"$tmp_file"
 
     local repo
     local failed_repos=0
     for repo in "${REPOS[@]}"; do
         log "Processing repository: ${repo}"
-        if ! emit_repo_download_urls "$repo" "$working_api" >>"${tmp_file}"; then
-            failed_repos=$((failed_repos + 1))
+        if ! append_repo_snapshot "$repo" "$working_api" "$tmp_file"; then
+            exit 1
         fi
         sleep 1
     done
@@ -465,7 +501,9 @@ main() {
 
     # OpenCore is a boot accessory, not an operating system. Only the
     # x86_64 builds of Android-x86 can be offered as amd64 installers.
-    filter_catalogue <"$tmp_file" >"$OUTPUT_FILE"
+    filter_catalogue <"$tmp_file" >"$catalog_work/complete"
+    [[ -s "$catalog_work/complete" ]] || { log "ERROR: empty final catalogue"; exit 1; }
+    mv -f -- "$catalog_work/complete" "$OUTPUT_FILE"
 
     local url_count
     url_count=$(wc -l <"$OUTPUT_FILE" | tr -d ' ')

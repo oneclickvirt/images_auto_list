@@ -26,6 +26,8 @@ jobs:
         bash -n auto.sh
         bash tests/release_filter_test.sh
     - name: Generate image list
+      env:
+        CATALOG_GITHUB_TOKEN: ${{ github.token }}
       run: bash auto.sh
     - name: Show image list summary
       run: |
