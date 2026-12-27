@@ -1007,6 +1007,10 @@ https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/opensuse
 https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/opensuse_16.0_16.0_amd64_default_kvm.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/opensuse_16.0_16.0_arm64_cloud_kvm.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/opensuse_16.0_16.0_arm64_default_kvm.zip
+https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/opensuse_16.1_16.1_amd64_cloud_kvm.zip
+https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/opensuse_16.1_16.1_amd64_default_kvm.zip
+https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/opensuse_16.1_16.1_arm64_cloud_kvm.zip
+https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/opensuse_16.1_16.1_arm64_default_kvm.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/opensuse_tumbleweed_tumbleweed_amd64_cloud_kvm.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/opensuse_tumbleweed_tumbleweed_amd64_default_kvm.zip
 https://github.com/oneclickvirt/lxd_images/releases/download/kvm_images/opensuse_tumbleweed_tumbleweed_arm64_cloud_kvm.zip
