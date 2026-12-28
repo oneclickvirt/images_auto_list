@@ -15,6 +15,7 @@ metadata:
 - 修改 images.txt 前核对 auto.sh 及其 Release 过滤逻辑，保留系统标签和架构区分，并运行现有过滤测试。
 - 生成目录会汇总 Linux 镜像 release、Android-x86 与 BlissOS 安装器 feed、ReDroid 与 docker-android runtime tag、iDroid GHCR tag，以及 macOS 安装器和 runtime 引用。动态来源失败时保留固定回退项；列出 URL 不代表宿主机具备运行条件。
 - iDroid 需要兼容的原生 ARM64 Linux 宿主机、5.13 或更新内核、`seccomp=unconfined`、至少 8 GB 内存和 40 GB 磁盘，并需按上游流程初始化固件。部署前先核对这些条件。
+- ReDroid 需要 binderfs。缺少 AArch32 EL0 的 ARM64 宿主请选择 _64only 版本。两个 16.0.0 标签还需要 /dev/ashmem 或支持 ASHMEM_GET_SIZE 的 memfd。Android Emulator 需要 KVM、8 个虚拟 CPU、12 GiB 内存和 16 GiB 磁盘。iDroid 标签若提示 idroid_display_unavailable，建议选择 v0.8 或更高版本。
 
 ## 安装和更新
 

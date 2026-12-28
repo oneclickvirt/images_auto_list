@@ -6,7 +6,8 @@
   "notes": [
     "Inspect auto.sh and its release filtering before changing images.txt. Preserve OS tag and architecture distinctions and retain the existing validation/filter tests.",
     "The catalogue includes Android-x86 and BlissOS installer feeds, ReDroid and docker-android tags, iDroid GHCR tags, and macOS installer/runtime references. Dynamic-source failures preserve pinned fallbacks; listed URLs do not guarantee host compatibility.",
-    "iDroid requires a compatible native ARM64 Linux host, kernel 5.13 or newer, seccomp=unconfined, at least 8 GB RAM and 40 GB disk, plus upstream firmware initialization."
+    "iDroid requires a compatible native ARM64 Linux host, kernel 5.13 or newer, seccomp=unconfined, at least 8 GB RAM and 40 GB disk, plus upstream firmware initialization.",
+    "ReDroid requires binderfs. Use _64only on ARM64 hosts without AArch32 EL0. Both 16.0.0 tags require /dev/ashmem or memfd with ASHMEM_GET_SIZE support. Android Emulator needs KVM, 8 vCPUs, 12 GiB of RAM and 16 GiB of disk. For iDroid tags flagged idroid_display_unavailable, select v0.8 or newer."
   ],
   "guide": "https://www.spiritlhl.net/guide/agent_integrations.html",
   "releases": false,
@@ -18,6 +19,7 @@
   "notes_zh": [
     "修改 images.txt 前核对 auto.sh 及其 Release 过滤逻辑，保留系统标签和架构区分，并运行现有过滤测试。",
     "目录包含 Android-x86、BlissOS 安装器 feed，ReDroid、docker-android tag，iDroid GHCR tag，以及 macOS 安装器/runtime 引用。动态来源失败会保留固定回退项，列出 URL 不代表宿主机兼容。",
-    "iDroid 需要兼容的原生 ARM64 Linux 宿主机、5.13 或更新内核、seccomp=unconfined、至少 8 GB 内存和 40 GB 磁盘，并按上游流程初始化固件。"
+    "iDroid 需要兼容的原生 ARM64 Linux 宿主机、5.13 或更新内核、seccomp=unconfined、至少 8 GB 内存和 40 GB 磁盘，并按上游流程初始化固件。",
+    "ReDroid 需要 binderfs。缺少 AArch32 EL0 的 ARM64 宿主请选择 _64only 版本。两个 16.0.0 标签还需要 /dev/ashmem 或支持 ASHMEM_GET_SIZE 的 memfd。Android Emulator 需要 KVM、8 个虚拟 CPU、12 GiB 内存和 16 GiB 磁盘。iDroid 标签若提示 idroid_display_unavailable，建议选择 v0.8 或更高版本。"
   ]
 }
