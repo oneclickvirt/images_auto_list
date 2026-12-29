@@ -57,6 +57,7 @@ echo 'Official Android feed and empty-source fallback tests passed'
             echo 'https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download'
         }
         (main)
+        [[ $(grep -Fxc "docker://ghcr.io/tiann/idroid:v0.13.0" "$OUTPUT_FILE") == 1 ]]
         for url in "${EXTRA_IMAGE_REFS[@]}" "${ANDROID_X86_INSTALLER_REFS[@]}" \
             "${BLISSOS_INSTALLER_REFS[@]}" "${MACOS_INSTALLER_REFS[@]}"; do
             if [[ $(grep -Fxc "$url" "$OUTPUT_FILE") != 1 ]]; then
