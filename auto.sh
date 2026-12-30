@@ -200,6 +200,7 @@ EXTRA_IMAGE_REFS=(
     "docker://ghcr.io/tiann/idroid:v0.11.0"
     "docker://ghcr.io/tiann/idroid:v0.12.0"
     "docker://ghcr.io/tiann/idroid:v0.13.0"
+    "docker://ghcr.io/tiann/idroid:v0.14.0"
     "docker://dockurr/macos:11"
     "docker://dockurr/macos:12"
     "docker://dockurr/macos:13"
@@ -367,7 +368,7 @@ emit_urls_from_text_source() {
 # Only include OS selectors with a public runtime. Build tags, SHA aliases,
 # older single-architecture ReDroid images and prereleases are not selectors.
 emit_runtime_urls() {
-    local repo page response token
+    local repo page response
     for repo in redroid/redroid budtmo/docker-android; do
         for page in {1..10}; do
             response=$(curl -fsSL --connect-timeout 8 --max-time 25 \
@@ -383,12 +384,26 @@ emit_runtime_urls() {
             jq -e '.next' <<<"$response" >/dev/null || break
         done
     done
+    # A failed or empty registry response must not drop newer releases from
+    # yesterday's catalogue. Only reuse numeric iDroid tags, never arbitrary URLs.
+    if ! emit_idroid_urls; then
+        if [[ -s "$OUTPUT_FILE" ]]; then
+            grep -E '^docker://ghcr[.]io/tiann/idroid:v[0-9]+[.][0-9]+([.][0-9]+)?$' "$OUTPUT_FILE" || return 1
+            log "WARN: iDroid registry unavailable, retaining previously published tags"
+        else
+            return 1
+        fi
+    fi
+}
+
+emit_idroid_urls() {
+    local token response
     # Use actual published GHCR tags, not GitHub releases without an image.
     token=$(curl -fsS --max-time 15 'https://ghcr.io/token?service=ghcr.io&scope=repository:tiann/idroid:pull' |
         jq -er '.token | select(test("^[A-Za-z0-9_./+=-]+$"))') || return 1
-    printf 'header = "Authorization: Bearer %s"\n' "$token" |
-        curl -fsS --max-time 20 -K - 'https://ghcr.io/v2/tiann/idroid/tags/list?n=1000' |
-        jq -r '.tags[]? | select(test("^v[0-9]+[.][0-9]+([.][0-9]+)?$")) | "docker://ghcr.io/tiann/idroid:" + .'
+    response=$(printf 'header = "Authorization: Bearer %s"\n' "$token" |
+        curl -fsS --max-time 20 -K - 'https://ghcr.io/v2/tiann/idroid/tags/list?n=1000') || return 1
+    jq -er '.tags[]? | strings | select(test("^v[0-9]+[.][0-9]+([.][0-9]+)?$")) | "docker://ghcr.io/tiann/idroid:" + .' <<<"$response"
 }
 
 # Keep the newest dated build of each official Bliss OS release, flavor
@@ -490,10 +505,8 @@ main() {
         log "WARN: runtime discovery incomplete, keeping pinned runtime references"
     fi
     log "Adding installer and special runtime image references"
-    printf '%s\n' "${MACOS_INSTALLER_REFS[@]}" >>"${tmp_file}"
-    printf '%s\n' "${ANDROID_X86_INSTALLER_REFS[@]}" >>"${tmp_file}"
-    printf '%s\n' "${BLISSOS_INSTALLER_REFS[@]}" >>"${tmp_file}"
-    printf '%s\n' "${EXTRA_IMAGE_REFS[@]}" >>"${tmp_file}"
+    printf '%s\n' "${MACOS_INSTALLER_REFS[@]}" "${ANDROID_X86_INSTALLER_REFS[@]}" \
+        "${BLISSOS_INSTALLER_REFS[@]}" "${EXTRA_IMAGE_REFS[@]}" >>"${tmp_file}"
 
     if [ ! -s "$tmp_file" ]; then
         log "ERROR: no image URLs were generated"

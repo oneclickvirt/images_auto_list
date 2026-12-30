@@ -58,6 +58,7 @@ echo 'Official Android feed and empty-source fallback tests passed'
         }
         (main)
         [[ $(grep -Fxc "docker://ghcr.io/tiann/idroid:v0.13.0" "$OUTPUT_FILE") == 1 ]]
+        [[ $(grep -Fxc "docker://ghcr.io/tiann/idroid:v0.14.0" "$OUTPUT_FILE") == 1 ]]
         for url in "${EXTRA_IMAGE_REFS[@]}" "${ANDROID_X86_INSTALLER_REFS[@]}" \
             "${BLISSOS_INSTALLER_REFS[@]}" "${MACOS_INSTALLER_REFS[@]}"; do
             if [[ $(grep -Fxc "$url" "$OUTPUT_FILE") != 1 ]]; then
@@ -97,6 +98,28 @@ curl() {
 result=$(emit_runtime_urls)
 [[ "$result" == $'docker://redroid/redroid:18.0.0-latest\ndocker://budtmo/docker-android:emulator_playstore_15.0\ndocker://ghcr.io/tiann/idroid:v0.20.0' ]]
 echo 'Variant selection and multi-architecture runtime tests passed'
+
+(
+    OUTPUT_FILE=$(mktemp)
+    trap 'rm -f "$OUTPUT_FILE"' EXIT
+    cached=docker://ghcr.io/tiann/idroid:v0.21.0
+    printf '%s\n' "$cached" "$cached-beta" "$cached/other" 'docker://example.org/not-idroid:v1.2' > "$OUTPUT_FILE"
+    curl() {
+        case "${!#}" in
+            *ghcr.io/token*) echo '{"token":"mock"}' ;;
+            *ghcr.io/v2*) cat >/dev/null; printf '%s\n' "$tags" ;;
+            *) return 22 ;;
+        esac
+    }
+    for tags in '{"tags":[]}' '{"tags":["latest","sha-123"]}' '{"message":"unavailable"}'; do
+        [[ $(emit_runtime_urls) == "$cached" ]]
+    done
+    tags='{"tags":["v0.22.0"]}'
+    [[ $(emit_runtime_urls) == docker://ghcr.io/tiann/idroid:v0.22.0 ]]
+    curl() { return 22; }
+    [[ $(emit_runtime_urls) == "$cached" ]]
+)
+echo 'iDroid snapshot recovery and refresh tests passed'
 
 (
     OUTPUT_FILE=$(mktemp)
