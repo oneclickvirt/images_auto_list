@@ -201,6 +201,7 @@ EXTRA_IMAGE_REFS=(
     "docker://ghcr.io/tiann/idroid:v0.12.0"
     "docker://ghcr.io/tiann/idroid:v0.13.0"
     "docker://ghcr.io/tiann/idroid:v0.14.0"
+    "docker://ghcr.io/tiann/idroid:v0.14.1"
     "docker://dockurr/macos:11"
     "docker://dockurr/macos:12"
     "docker://dockurr/macos:13"
