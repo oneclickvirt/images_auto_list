@@ -13,6 +13,7 @@ metadata:
 Generate and verify OneClickVirt's public image seed catalogue.
 
 - Inspect auto.sh and its release filtering before changing images.txt. Preserve OS tag and architecture distinctions and retain the existing validation/filter tests.
+- When a Release is being replaced, retain the previous snapshot for that repository. Never distribute .ci-stage- or .ci-backup- links. If an architecture disappears, verify the public download and the producer workflow before regenerating images.txt.
 - The generated catalogue combines Linux image release assets with Android-x86 and BlissOS installer feeds, ReDroid and docker-android runtime tags, iDroid GHCR tags, and macOS installer/runtime references. Dynamic-source failures keep the pinned fallback set; a listed URL does not certify that a host can run it.
 - iDroid entries need a compatible native ARM64 Linux host, kernel 5.13 or newer, `seccomp=unconfined`, at least 8 GB RAM and 40 GB disk, plus upstream firmware initialization. Verify these requirements before attempting deployment.
 - ReDroid requires binderfs. Use _64only on ARM64 hosts without AArch32 EL0. Both 16.0.0 tags require /dev/ashmem or memfd with ASHMEM_GET_SIZE support. Android Emulator needs KVM, 8 vCPUs, 12 GiB of RAM and 16 GiB of disk. For iDroid tags flagged idroid_display_unavailable, select v0.8 or newer.

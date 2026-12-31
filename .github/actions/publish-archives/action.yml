@@ -1,0 +1,16 @@
+name: Publish verified container archives
+description: Stage both architectures, verify GitHub digests and roll back a failed replacement.
+inputs:
+  system:
+    description: System release tag matching the local archive filenames
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Verify and replace archives
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        SYSTEM: ${{ inputs.system }}
+      run: python3 "$GITHUB_ACTION_PATH/publish.py" "$SYSTEM"

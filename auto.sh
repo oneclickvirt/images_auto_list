@@ -290,6 +290,13 @@ emit_repo_download_urls() {
             .[] |
             select(.tag_name != "processed" and .tag_name != "legacy-archived" and .tag_name != null) |
             select(.draft != true and .prerelease != true) |
+            # During promotion the previous asset can briefly be visible
+            # only under its backup name. Fall back to the entire previous
+            # producer snapshot, without ever publishing temporary URLs.
+            [.assets[]? | select(.state == "uploaded" and (.size // 0) > 0) | .name] as $live |
+            if any($live[]; (. // "") | test("[.]ci-backup-") and
+                (split(".ci-backup-")[0] as $original | $live | index($original) == null))
+            then error("release is being replaced") else . end |
             .assets[]? |
             select(.state == "uploaded" and (.size // 0) > 0) |
             select((.name // "" | test("\\.ci-(stage|backup)-")) | not) |

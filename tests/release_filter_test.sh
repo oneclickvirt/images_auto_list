@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Mock functions below are invoked indirectly by the sourced generator.
+# shellcheck disable=SC2329
 set -euo pipefail
 repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 # shellcheck source=/dev/null
@@ -196,3 +198,26 @@ echo 'Linux snapshot recovery and GitHub authentication isolation passed'
     cmp "$OUTPUT_FILE" "$scratch/original"
 )
 echo 'Page failure leaves the last complete catalogue intact'
+
+# If the release listing lands between two PATCHes, never drop just one
+# architecture. As soon as both public names exist, normal refresh resumes.
+(
+    scratch=$(mktemp -d)
+    trap 'rm -rf "$scratch"' EXIT
+    OUTPUT_FILE="$scratch/images.txt"
+    root=https://github.com/oneclickvirt/podman/releases/download/ubuntu
+    printf '%s\n' "$root/amd64.tar.gz" "$root/arm64.tar.gz" >"$OUTPUT_FILE"
+    release_api_json() {
+        jq -nc --arg root "$root" --argjson names "$names" '
+          [{tag_name:"ubuntu", assets:[$names[] |
+            {name:.,state:"uploaded",size:4,browser_download_url:($root+"/"+.)}]}]'
+    }
+    names='["amd64.tar.gz","arm64.tar.gz.ci-backup-42","arm64.tar.gz.ci-stage-42","new.tar.gz"]'
+    append_repo_snapshot oneclickvirt/podman api "$scratch/changing"
+    cmp "$OUTPUT_FILE" "$scratch/changing"
+    names='["amd64.tar.gz","arm64.tar.gz","arm64.tar.gz.ci-backup-42","new.tar.gz"]'
+    append_repo_snapshot oneclickvirt/podman api "$scratch/final"
+    printf '%s\n' "$root/new.tar.gz" >> "$OUTPUT_FILE"
+    cmp "$OUTPUT_FILE" "$scratch/final"
+)
+echo 'Release rotation keeps the complete previous architecture pair'

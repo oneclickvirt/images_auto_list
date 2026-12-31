@@ -25,6 +25,7 @@ jobs:
       run: |
         bash -n auto.sh
         bash tests/release_filter_test.sh
+        python3 -m unittest discover -s .github/tests
     - name: Generate image list
       env:
         CATALOG_GITHUB_TOKEN: ${{ github.token }}
@@ -60,3 +61,6 @@ jobs:
     paths:
     - '*.sh'
     - .github/workflows/*.yml
+    - .github/actions/publish-archives/**
+    - .github/tests/**
+    - tests/release_filter_test.sh
