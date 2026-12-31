@@ -1153,7 +1153,6 @@ https://github.com/oneclickvirt/podman/releases/download/openeuler/spiritlhl_ope
 https://github.com/oneclickvirt/podman/releases/download/rockylinux/spiritlhl_rockylinux_amd64.tar.gz
 https://github.com/oneclickvirt/podman/releases/download/rockylinux/spiritlhl_rockylinux_arm64.tar.gz
 https://github.com/oneclickvirt/podman/releases/download/ubuntu/spiritlhl_ubuntu_amd64.tar.gz
-https://github.com/oneclickvirt/podman/releases/download/ubuntu/spiritlhl_ubuntu_arm64.tar.gz
 https://github.com/oneclickvirt/pve_kvm_images/releases/download/almalinux/almalinux10.qcow2
 https://github.com/oneclickvirt/pve_kvm_images/releases/download/almalinux/almalinux8.qcow2
 https://github.com/oneclickvirt/pve_kvm_images/releases/download/almalinux/almalinux9.qcow2
