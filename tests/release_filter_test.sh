@@ -59,9 +59,9 @@ echo 'Official Android feed and empty-source fallback tests passed'
             echo 'https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download'
         }
         (main)
-        [[ $(grep -Fxc "docker://ghcr.io/tiann/idroid:v0.13.0" "$OUTPUT_FILE") == 1 ]]
-        [[ $(grep -Fxc "docker://ghcr.io/tiann/idroid:v0.14.0" "$OUTPUT_FILE") == 1 ]]
-        [[ $(grep -Fxc "docker://ghcr.io/tiann/idroid:v0.14.1" "$OUTPUT_FILE") == 1 ]]
+        for tag in v0.13.0 v0.14.0 v0.14.1 v0.15.0 v0.15.1 v0.15.2; do
+            [[ $(grep -Fxc "docker://ghcr.io/tiann/idroid:$tag" "$OUTPUT_FILE") == 1 ]]
+        done
         for url in "${EXTRA_IMAGE_REFS[@]}" "${ANDROID_X86_INSTALLER_REFS[@]}" \
             "${BLISSOS_INSTALLER_REFS[@]}" "${MACOS_INSTALLER_REFS[@]}"; do
             if [[ $(grep -Fxc "$url" "$OUTPUT_FILE") != 1 ]]; then
